@@ -26,21 +26,16 @@ Bộ công cụ cá nhân hoá Anki desktop cho người học tiếng Anh, gồ
 
 **Yêu cầu:** Anki desktop 23.10 trở lên (đã thử trên Anki 26.09, Windows và Linux).
 
-### Add-on
+| File | Cách dùng |
+|---|---|
+| [`Quan_Dashboard_v7.3_HoCaKoi.ankiaddon`](Quan_Dashboard_v7.3_HoCaKoi.ankiaddon) | **Công cụ → Tiện ích (Add-ons) → Cài từ tệp...** rồi khởi động lại Anki |
+| [`Quan_Card_Studio_v1.0.ankiaddon`](Quan_Card_Studio_v1.0.ankiaddon) | Cài giống như trên |
+| [`3000 Tu vung thong dung (Quan).apkg`](<3000 Tu vung thong dung (Quan).apkg>) | **Tệp → Nhập (Import)** |
+| [`TOEIC_Vocab_Quan.apkg`](TOEIC_Vocab_Quan.apkg) | Bộ thẻ từ vựng TOEIC, nhập bằng **Tệp → Nhập (Import)** |
 
-1. Tải file trong thư mục [`dist/`](dist):
-   - `Quan_Dashboard_v7.3_HoCaKoi.ankiaddon`
-   - `Quan_Card_Studio_v1.0.ankiaddon`
-2. Trong Anki: **Công cụ → Tiện ích (Add-ons) → Cài từ tệp...** rồi chọn file `.ankiaddon`.
-3. Khởi động lại Anki.
+Để tải một file: bấm vào tên file, rồi bấm nút **Download raw file** (biểu tượng mũi tên xuống) ở góc phải.
 
-Cũng có thể cài từ mã nguồn: chép thư mục `quan_dashboard/` và `quan_card_studio/` vào thư mục `addons21` của Anki (mở bằng **Công cụ → Tiện ích → Xem tệp**).
-
-### Bộ thẻ 3000 từ
-
-**Tệp → Nhập (Import)** → chọn `dist/3000_Tu_vung_thong_dung.apkg`.
-
-Mỗi thẻ có GUID cố định (`qv3000-NNNN`), nên khi nhập bản cập nhật, Anki sẽ cập nhật thẻ cũ thay vì tạo bản trùng, và giữ nguyên tiến độ ôn.
+Mỗi thẻ trong bộ 3000 từ có GUID cố định (`qv3000-NNNN`), nên khi nhập bản cập nhật, Anki sẽ cập nhật thẻ cũ thay vì tạo bản trùng, và giữ nguyên tiến độ ôn.
 
 ---
 
@@ -77,7 +72,7 @@ Thay giao diện mặc định của Anki bằng một dashboard dạng kính m�
 
 ### Cấu hình
 
-Vào **Công cụ → Tiện ích → Quân Dashboard → Cấu hình**. Mô tả đầy đủ có trong [`quan_dashboard/config.md`](quan_dashboard/config.md).
+Vào **Công cụ → Tiện ích → Quân Dashboard → Cấu hình**. Mô tả đầy đủ của từng khoá hiện ngay bên phải cửa sổ cấu hình.
 
 | Khoá | Mặc định | Ý nghĩa |
 |---|---|---|
@@ -185,26 +180,12 @@ Bộ thẻ gồm 3522 mục, lấy từ tài liệu "3000 từ vựng tiếng An
 
 So với tài liệu gốc, bộ thẻ đã sửa các nghĩa sai hoặc bị thiếu (receipt, truck, sweater, resort, mood...) và khôi phục các mục bị lỗi định dạng (number).
 
-### Tự build lại bộ thẻ
+### Cách bộ thẻ được tạo
 
-Pipeline nằm trong [`vocab-3000/`](vocab-3000). File PDF gốc không được đưa vào repo.
-
-```bash
-pip install anki eng_to_ipa lemminflect
-pdftotext -layout "3000-tu-vung.pdf" vocab-3000/raw.txt
-cd vocab-3000
-python3 parse.py                        # raw.txt -> entries.json (tách từ, từ loại, IPA, nghĩa)
-python3 enrich.py                       # nhóm từ cùng gốc, IPA, biến thể, chia 36 phần -> enriched.json
-python3 build_deck.py out.apkg          # ghép nội dung gen/*.txt + extras.txt -> .apkg
-python3 todo.py 50                      # (tuỳ chọn) liệt kê các mục chưa có nội dung
-```
-
-| File | Vai trò |
-|---|---|
-| `gen/*.txt` | Nội dung từng từ: `số \| ví dụ \| dịch \| cách nhớ \| dạng thêm \| nghĩa sửa`. Ghi `=` ở cột cách nhớ để tự sinh cách nhớ từ tiền tố và hậu tố |
-| `extras.txt` | Các dạng từ bổ sung cho những từ không có từ cùng gốc trong danh sách |
-| `split.txt` | Những từ bị thuật toán nhóm nhầm vào cùng gốc (ví dụ "shower" không thuộc nhóm "show") |
-| `notetype/` | CSS của thẻ và script tô sáng từ trong câu ví dụ |
+Bộ thẻ được build bằng Python và thư viện `anki`:
+1. `pdftotext` lấy danh sách từ từ tài liệu PDF.
+2. Script nhóm các từ cùng gốc theo tiền tố và hậu tố, sinh IPA bằng `eng_to_ipa` và các dạng biến đổi bằng `lemminflect`, rồi chia thành 36 phần.
+3. Ví dụ, bản dịch và cách nhớ của từng từ được viết riêng, sau đó ghép lại thành file `.apkg`.
 
 ---
 
@@ -212,21 +193,15 @@ python3 todo.py 50                      # (tuỳ chọn) liệt kê các mục c
 
 ```text
 .
-├── quan_dashboard/          # add-on giao diện + game Linh Thú Pixel
-│   ├── __init__.py          # hook vào DeckBrowser, Overview, Reviewer, toolbar
-│   ├── dashboard.py         # thống kê, heatmap, dự báo
-│   ├── game.py              # logic game, lưu trạng thái trong collection
-│   └── web/                 # CSS, JS (koi.js, fx.js, game_*.js), wallpaper
-├── quan_card_studio/        # add-on tạo bài tập
-│   ├── maker.py             # cửa sổ xưởng tạo thẻ
-│   ├── builder.py           # chuyển dữ liệu form thành note
-│   ├── notetypes.py         # tạo và cập nhật note type "Quân · ..."
-│   ├── tpl/                 # template mặt trước/sau + qc.js, qc.css
-│   └── web/maker.html       # giao diện xưởng
-├── vocab-3000/              # pipeline build bộ thẻ 3000 từ
-├── dist/                    # file .ankiaddon và .apkg đã đóng gói
-└── screenshots/
+├── Quan_Dashboard_v7.3_HoCaKoi.ankiaddon   # add-on giao diện + game Linh Thú Pixel
+├── Quan_Card_Studio_v1.0.ankiaddon          # add-on tạo bài tập
+├── 3000 Tu vung thong dung (Quan).apkg      # bộ thẻ 3000 từ (36 phần)
+├── TOEIC_Vocab_Quan.apkg                    # bộ thẻ từ vựng TOEIC
+├── screenshots/                             # ảnh minh hoạ trong README
+└── README.md
 ```
+
+File `.ankiaddon` thực chất là file zip. Đổi đuôi thành `.zip` rồi giải nén là xem được mã nguồn.
 
 ## Ghi chú kỹ thuật
 
